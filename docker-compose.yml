@@ -1,0 +1,37 @@
+version: '3.8'
+
+services:
+  mongodb:
+    image: mongo:latest
+    container_name: pixelpeak_mongodb
+    restart: always
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+    volumes:
+      - mongodb_data:/data/db
+
+  app:
+    build: .
+    container_name: pixelpeak_app
+    restart: always
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://admin:password@mongodb:27017/pixelpeak?authSource=admin
+      - JWT_SECRET=your_jwt_secret_here
+      - CLOUDINARY_CLOUD_NAME=your_cloudinary_cloud_name
+      - CLOUDINARY_API_KEY=your_cloudinary_api_key
+      - CLOUDINARY_API_SECRET=your_cloudinary_api_secret
+      - TWITTER_BEARER_TOKEN=your_twitter_bearer_token
+      - REDDIT_CLIENT_ID=your_reddit_client_id
+      - REDDIT_CLIENT_SECRET=your_reddit_client_secret
+      - REDDIT_USERNAME=your_reddit_username
+      - REDDIT_PASSWORD=your_reddit_password
+    depends_on:
+      - mongodb
+
+volumes:
+  mongodb_data:
